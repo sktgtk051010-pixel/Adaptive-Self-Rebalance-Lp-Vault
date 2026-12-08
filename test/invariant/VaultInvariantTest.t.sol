@@ -153,7 +153,7 @@ contract VaultInvariantTest is Test {
         assertEq(sumOfBalances + 1e6, totalSupply, "sum of user balances + dead shares should equal totalSupply");
     }
 
-    // 不变量：所有用户可赎回资产之和不超过金库总资产（偿付能力，无资不抵债）
+    // 不变量：账面口径自洽——按份额折算出的账面价值之和不超过账面总资产。
     function invariant_solvency() public view {
         uint256 totalAssets = handler.vault().totalAssets();
 
@@ -162,7 +162,7 @@ contract VaultInvariantTest is Test {
         uint256 charlieAssets = handler.vault().convertToAssets(handler.vault().balanceOf(handler.charlie()));
         uint256 sumOfUserAssets = aliceAssets + bobAssets + charlieAssets;
 
-        assertLe(sumOfUserAssets, totalAssets, "sum of user assets should not exceed totalAssets (insolvency detected)");
+        assertLe(sumOfUserAssets, totalAssets, "sum of book value should not exceed totalAssets (accounting consistency)");
     }
 
     // 不变量：handler 的检测标记全程未被置位
